@@ -13,7 +13,7 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Guard: if auth object is not available (e.g. during SSR), skip subscription
+    // Guard: si l'objet auth n'est pas dispo (ex: SSR), on ignore l'abonnement
     if (!auth) {
       setLoading(false);
       return;
@@ -24,7 +24,7 @@ export function useAuth() {
       
       if (currentUser) {
         try {
-          // Force token refresh to ensure role data is synchronized
+          // Force le rafraîchissement du token pour garantir que les claims/rôles sont à jour
           await currentUser.getIdToken(true);
           
           const res = await getUserRole(currentUser.uid, currentUser.email || "");
@@ -34,7 +34,7 @@ export function useAuth() {
             setRole("employee");
           }
         } catch (error) {
-          console.error("Error fetching user role", error);
+          console.error("Erreur de synchronisation du rôle", error);
           setRole("employee");
         }
       } else {

@@ -15,11 +15,23 @@ model User {
 }
 
 model Ticket {
+  id             String      @id @default(uuid())
+  title          String
+  description    String
+  category       String      @default("other")
+  priority       String
+  seminarUrgency Boolean     @default(false)
+  status         String      @default("open")
+  submittedBy    String
+  submittedAt    DateTime    @default(now())
+  auditLogs      AuditLog[]
+}
+
+model AuditLog {
   id          String   @id @default(uuid())
-  title       String
-  description String
-  priority    String
-  status      String   @default("open")
-  submittedBy String
-  submittedAt DateTime @default(now())
+  ticketId    String
+  action      String
+  actorEmail  String
+  timestamp   DateTime @default(now())
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 }

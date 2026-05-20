@@ -9,7 +9,6 @@ interface HoloLockProps {
 }
 
 export function HoloLock({ score }: HoloLockProps) {
-  // SVG Circle parameters
   const size = 56;
   const strokeWidth = 3;
   const radius = (size - strokeWidth) / 2;
@@ -18,17 +17,16 @@ export function HoloLock({ score }: HoloLockProps) {
   const percentage = (score / 4) * 100;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
-  // Dynamic Palettes
   const colors = useMemo(() => {
     switch (score) {
       case 0:
       case 1:
-        return { ring: "#ef4444", glow: "rgba(239, 68, 68, 0.4)", bg: "rgba(239, 68, 68, 0.1)" }; // Neon Red
+        return { ring: "#ef4444", glow: "rgba(239, 68, 68, 0.5)", bg: "rgba(239, 68, 68, 0.1)" }; // Red
       case 2:
       case 3:
-        return { ring: "#f59e0b", glow: "rgba(245, 158, 11, 0.4)", bg: "rgba(245, 158, 11, 0.1)" }; // Brilliant Gold
+        return { ring: "#f59e0b", glow: "rgba(245, 158, 11, 0.5)", bg: "rgba(245, 158, 11, 0.1)" }; // Gold
       case 4:
-        return { ring: "#10b981", glow: "rgba(16, 185, 129, 0.6)", bg: "rgba(16, 185, 129, 0.15)" }; // Emerald
+        return { ring: "#10b981", glow: "rgba(16, 185, 129, 0.8)", bg: "rgba(16, 185, 129, 0.2)" }; // Emerald Pulsing
       default:
         return { ring: "var(--border)", glow: "transparent", bg: "transparent" };
     }
@@ -40,24 +38,25 @@ export function HoloLock({ score }: HoloLockProps) {
     <div className="relative flex items-center justify-center w-14 h-14 shrink-0">
       {/* Background ambient glow */}
       <motion.div 
-        animate={{ backgroundColor: colors.bg, boxShadow: `0 0 20px ${colors.glow}` }}
-        transition={{ duration: 0.5 }}
+        animate={{ 
+          backgroundColor: colors.bg, 
+          boxShadow: isUnlocked ? [`0 0 20px ${colors.glow}`, `0 0 40px ${colors.glow}`, `0 0 20px ${colors.glow}`] : `0 0 20px ${colors.glow}`
+        }}
+        transition={{ duration: isUnlocked ? 2 : 0.5, repeat: isUnlocked ? Infinity : 0 }}
         className="absolute inset-0 rounded-full blur-[8px]"
       />
 
       <svg width={size} height={size} className="transform -rotate-90 relative z-10 drop-shadow-[0_0_5px_rgba(0,0,0,0.5)]">
-        {/* Track */}
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="var(--border)"
+          stroke="rgba(255,255,255,0.1)"
           strokeWidth={strokeWidth}
-          fill="rgba(0,0,0,0.2)"
-          className="backdrop-blur-sm"
+          fill="rgba(0,0,0,0.4)"
+          className="backdrop-blur-md"
         />
         
-        {/* Animated Ring */}
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -68,12 +67,11 @@ export function HoloLock({ score }: HoloLockProps) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           animate={{ strokeDashoffset }}
-          transition={{ type: "spring", stiffness: 60, damping: 15 }}
-          style={{ filter: `drop-shadow(0 0 4px ${colors.ring})` }}
+          transition={{ type: "spring", stiffness: 80, damping: 15 }}
+          style={{ filter: `drop-shadow(0 0 6px ${colors.ring})` }}
         />
       </svg>
 
-      {/* Center Icon with Spring Reveal */}
       <div className="absolute inset-0 flex items-center justify-center z-20">
         <motion.div
           key={isUnlocked ? "unlocked" : "locked"}
@@ -89,17 +87,6 @@ export function HoloLock({ score }: HoloLockProps) {
           )}
         </motion.div>
       </div>
-
-      {/* Particle Burst on Unlock */}
-      {isUnlocked && (
-        <motion.div 
-          initial={{ opacity: 1, scale: 1 }}
-          animate={{ opacity: 0, scale: 2 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="absolute inset-0 rounded-full border-2"
-          style={{ borderColor: colors.ring }}
-        />
-      )}
     </div>
   );
 }
